@@ -1,6 +1,6 @@
 {
   "name": "download-an-adobe-connect",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Download an Adobe Connect recording and build audio, screen share, chat and reports from it.",
   "scripts": {
