@@ -1,3 +1,5 @@
+const { withoutLocalPaths } = require("./lib/log");
+
 // Step 05: look for teacher webcam video in the archive.
 // Every cameraVoip stream holds the microphone of one user. Some recorders also put a
 // video track there (the user turned the webcam on). This step asks ffprobe for the video
@@ -20,7 +22,7 @@ const FFPROBE = ffprobePath();
 
 const mainXml = path.join(IN, "mainstream.xml");
 if (!fs.existsSync(mainXml)) {
-  console.error("mainstream.xml not found in", IN);
+  console.error("mainstream.xml not found");
   process.exit(1);
 }
 const xml = fs.readFileSync(mainXml, "utf8");
@@ -77,11 +79,12 @@ fs.mkdirSync(DIR, { recursive: true });
 showProgress(`0/${withVideo.length} videos saved`);
 for (const [index, w] of withVideo.entries()) {
   const out = path.join(DIR, w.file + ".mp4");
-  console.log("cut", w.file, "->", out);
-  const r = spawnSync(FFMPEG, ["-hide_banner", "-y", "-i", path.join(IN, w.file + ".flv"), "-map", "0:v", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", out], { stdio: "inherit" });
+  console.log("cut", w.file, "->", path.basename(out));
+  const r = spawnSync(FFMPEG, ["-hide_banner", "-y", "-i", path.join(IN, w.file + ".flv"), "-map", "0:v", "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", out], { stdio: ["ignore", "ignore", "pipe"], encoding: "utf8" });
   if (r.status !== 0) {
     if (!fs.readdirSync(DIR).length) fs.rmdirSync(DIR);
     console.error("failed:", w.file);
+    if (r.stderr) console.error(withoutLocalPaths(r.stderr.split("\n").slice(-8).join("\n")));
     process.exit(r.status === null ? 1 : r.status);
   }
   showProgress(`${index + 1}/${withVideo.length} videos saved`);

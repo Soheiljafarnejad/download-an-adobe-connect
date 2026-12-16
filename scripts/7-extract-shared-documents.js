@@ -1,3 +1,5 @@
+const { withoutLocalPaths } = require("./lib/log");
+
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
@@ -108,7 +110,7 @@ async function main() {
       failed++;
       // Source URLs can carry the recording session. The report keeps only the public URL.
       if (url) url.searchParams.delete("session");
-      console.log("fail: SCO " + id + " | " + error.message + (url ? " | " + url.href : ""));
+      console.log("fail: SCO " + id + " | " + withoutLocalPaths(error.message) + (url ? " | " + url.href : ""));
     } finally {
       fs.rmSync(temporary, { force: true });
       checked++;
@@ -119,6 +121,6 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.error(error.message);
+  console.error(withoutLocalPaths(error.message));
   process.exitCode = 1;
 });

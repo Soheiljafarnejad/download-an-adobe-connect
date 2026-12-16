@@ -1,3 +1,5 @@
+const { withoutLocalPaths } = require("./lib/log");
+
 // Step 02: build lecture.mp3 from an Adobe Connect archive.
 // Every microphone of the meeting is put on the session timeline and mixed into one file.
 // Reads the archive from ../input, writes to ../output/<date>/<start (length)>/.
@@ -20,7 +22,7 @@ const FFPROBE = ffprobePath();
 
 const mainXml = path.join(IN, "mainstream.xml");
 if (!fs.existsSync(mainXml)) {
-  console.error("mainstream.xml not found in", IN);
+  console.error("mainstream.xml not found");
   process.exit(1);
 }
 const xml = fs.readFileSync(mainXml, "utf8");
@@ -53,7 +55,7 @@ const inputs = [...starts.entries()]
   .sort((a, b) => a.start - b.start);
 
 if (!inputs.length) {
-  console.error("no microphone with audio found in", IN);
+  console.error("no microphone with audio found");
   process.exit(1);
 }
 
@@ -85,11 +87,11 @@ const expectedSeconds = inputs.every(({ seconds }) => seconds > 0)
 encodeWithProgress(cmd, expectedSeconds).then((r) => {
   if (r.status !== 0) {
     console.error("ffmpeg failed for", OUT_NAME);
-    console.error((r.stderr || "").split("\n").slice(-6).join("\n"));
+    console.error(withoutLocalPaths((r.stderr || "").split("\n").slice(-6).join("\n")));
     process.exit(r.status === null ? 1 : r.status);
   }
   console.log(`${inputs.length} microphones -> ${OUT_NAME}`, (fs.statSync(target).size / 1048576).toFixed(1) + " MB");
 }).catch((error) => {
-  console.error(error.message);
+  console.error(withoutLocalPaths(error.message));
   process.exitCode = 1;
 });

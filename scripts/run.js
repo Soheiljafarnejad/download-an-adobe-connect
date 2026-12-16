@@ -1,3 +1,5 @@
+const { withoutLocalPaths } = require("./lib/log");
+
 // Run every step in order and build all outputs in ../output/<date of the session>/<start (length)>/.
 // The folder name is the date of the session, for example: دوشنبه، 23 آذر 1405
 // Reads the archive from ../input.
@@ -168,11 +170,11 @@ async function main() {
     const missing = output.findLast((line) => /^REPORT_FAILED_DOWNLOADS=\d+$/.test(line));
     result.missing = missing ? Number(missing.split("=")[1]) : 0;
     const noOutput = output.includes("REPORT_NO_OUTPUT");
-    const text = [
+    const text = withoutLocalPaths([
       output.filter((line) => !/^REPORT_(?:FAILED_DOWNLOADS=\d+|NO_OUTPUT)$/.test(line)).join("\n"),
       r.stderr,
       r.error?.message,
-    ].filter(Boolean).join("\n").trim();
+    ].filter(Boolean).join("\n").trim());
     result.details = text.split("\n").map((line) =>
       line.startsWith("fail: ") ? line : line.replace(/(https?:\/\/[^\s?#]+)[?#][^\s]*/gi, "$1")
     ).join("\n");
@@ -209,6 +211,6 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.error(error.message);
+  console.error(withoutLocalPaths(error.message));
   process.exitCode = 1;
 });

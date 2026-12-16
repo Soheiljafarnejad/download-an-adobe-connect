@@ -1,3 +1,5 @@
+const { withoutLocalPaths } = require("./lib/log");
+
 // Step 06: look for files the presenter uploaded to the pod "Files".
 // The pod writes its state in input/ftfileshare*.xml (setfileInfo_so). This step reads those
 // events, prints what was found and downloads every link it finds.
@@ -22,7 +24,7 @@ const podFiles = fs.existsSync(IN)
   ? fs.readdirSync(IN).filter((f) => /^ft.*fileshare.*\.xml$/i.test(f) || /^ftcontent.*\.xml$/i.test(f))
   : [];
 if (!podFiles.length) {
-  console.error("no ft*fileshare*.xml in", IN);
+  console.error("no ft*fileshare*.xml found");
   process.exit(1);
 }
 
@@ -109,7 +111,7 @@ async function downloadLinks() {
       console.log("saved:", name, fs.statSync(target).size, "bytes");
     } catch (error) {
       failedDownloads++;
-      console.log("fail:", saved, "|", error.message, "|", url);
+      console.log("fail:", saved, "|", withoutLocalPaths(error.message), "|", url);
     } finally {
       fs.rmSync(tmp, { force: true });
       checked++;
@@ -120,6 +122,6 @@ async function downloadLinks() {
 }
 
 downloadLinks().catch((error) => {
-  console.error(error.message);
+  console.error(withoutLocalPaths(error.message));
   process.exitCode = 1;
 });

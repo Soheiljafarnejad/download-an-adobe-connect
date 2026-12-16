@@ -1,3 +1,5 @@
+const { withoutLocalPaths } = require("./lib/log");
+
 // Step 03: make screenshare.mp4 from the screen share streams of the archive.
 // The video comes from input/screenshare_*.flv, the sound comes from lecture.mp3
 // (run 2-build-audio.js first). The start time of every screen share comes from input/mainstream.xml.
@@ -54,7 +56,7 @@ if (!parts.length) {
 
 const lecture = path.join(OUT, "lecture.mp3");
 if (!fs.existsSync(lecture)) {
-  console.error("lecture.mp3 not found in", OUT, "- run first: node 2-build-audio.js");
+  console.error("lecture.mp3 not found - run first: node 2-build-audio.js");
   process.exit(1);
 }
 
@@ -95,11 +97,11 @@ const expectedSeconds = Number.isFinite(audioSeconds) && audioSeconds > offset
 encodeWithProgress(cmd, expectedSeconds).then((r) => {
   if (r.status !== 0) {
     console.error("ffmpeg failed for screenshare.mp4");
-    console.error((r.stderr || "").split("\n").slice(-8).join("\n"));
+    console.error(withoutLocalPaths((r.stderr || "").split("\n").slice(-8).join("\n")));
     process.exit(r.status === null ? 1 : r.status);
   }
   console.log("wrote screenshare.mp4", (fs.statSync(out).size / 1048576).toFixed(1) + " MB");
 }).catch((error) => {
-  console.error(error.message);
+  console.error(withoutLocalPaths(error.message));
   process.exitCode = 1;
 });

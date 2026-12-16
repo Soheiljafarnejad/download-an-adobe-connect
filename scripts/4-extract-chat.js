@@ -1,3 +1,5 @@
+const { withoutLocalPaths } = require("./lib/log");
+
 // Step 04: make a clean chat log from ../input/document-metadata.xml.
 // Writes chat.txt and downloads the links to the folder "chat-files" of the same output folder.
 //
@@ -15,7 +17,7 @@ const SRC = ["document-metadata.xml", "sco_metadata.xml"]
   .map((f) => path.join(IN, f))
   .find((p) => fs.existsSync(p));
 if (!SRC) {
-  console.error("document-metadata.xml not found in", IN);
+  console.error("document-metadata.xml not found");
   process.exit(1);
 }
 
@@ -59,7 +61,7 @@ items.forEach((it, i) => {
 const dest = path.join(OUT, "chat.txt");
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(dest, lines.join("\n") + "\n", "utf8");
-console.log("wrote", dest, "-", items.length, "messages");
+console.log("wrote", path.basename(dest), "-", items.length, "messages");
 
 // ---------- links in the chat: download them into the folder "chat-files" ----------
 const { downloadFile } = require("./lib/download");
@@ -102,7 +104,7 @@ async function downloadLinks() {
       console.log("saved:", name, fs.statSync(target).size, "bytes");
     } catch (error) {
       failedDownloads++;
-      console.log("fail:", saved, "|", error.message, "|", url);
+      console.log("fail:", saved, "|", withoutLocalPaths(error.message), "|", url);
     } finally {
       fs.rmSync(tmp, { force: true });
       checked++;
@@ -113,6 +115,6 @@ async function downloadLinks() {
 }
 
 downloadLinks().catch((error) => {
-  console.error(error.message);
+  console.error(withoutLocalPaths(error.message));
   process.exitCode = 1;
 });

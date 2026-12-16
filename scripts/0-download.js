@@ -1,3 +1,5 @@
+const { withoutLocalPaths } = require("./lib/log");
+
 // Step 00: download one Adobe Connect recording into ../input.
 // Run this before 1-parse-streams.js. run.js calls it first and asks for the link.
 //
@@ -53,7 +55,7 @@ function unzip(zip, dest) {
     new AdmZip(zip).extractAllTo(dest, true);
     return true;
   } catch (e) {
-    console.error(e.message);
+    console.error(withoutLocalPaths(e.message));
     return false;
   }
 }
@@ -137,6 +139,6 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.error("Download failed:", error.message);
+  console.error("Download failed:", withoutLocalPaths(error.message));
   process.exitCode = 1;
 });

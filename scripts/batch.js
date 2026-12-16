@@ -1,3 +1,5 @@
+const { withoutLocalPaths } = require("./lib/log");
+
 const fs = require("fs");
 const path = require("path");
 const { spawn } = require("child_process");
@@ -49,7 +51,7 @@ function runRecording(number, retry) {
       stdio: ["ignore", "inherit", "inherit"],
       env: { ...process.env, ADOBE_BATCH_INPUT: input },
     });
-    child.on("error", (error) => console.error(error.message));
+    child.on("error", (error) => console.error(withoutLocalPaths(error.message)));
     child.on("close", resolve);
   });
 }
@@ -74,7 +76,7 @@ async function main() {
       if (fs.realpathSync(directory) !== directory) throw new Error("Unexpected batch recording path.");
       fs.rmSync(directory, { recursive: true });
     } catch (error) {
-      console.error(error.message);
+      console.error(withoutLocalPaths(error.message));
       failures.push(number);
     }
   }
@@ -87,6 +89,6 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.error(error.message);
+  console.error(withoutLocalPaths(error.message));
   process.exitCode = 1;
 });
