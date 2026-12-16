@@ -4,15 +4,12 @@ const { spawn } = require("child_process");
 const { OUT_ROOT } = require("./lib/session");
 
 async function main() {
-  const file = process.argv[2];
-  if (!file || !/\.(txt|md)$/i.test(file)) {
-    throw new Error('Usage: npm run batch -- "links.txt" (or "links.md")');
-  }
+  const file = path.join(__dirname, "..", "links.txt");
 
   const links = [...new Set(
     fs.readFileSync(file, "utf8").match(/https?:\/\/[^\s<>"`\])]+/gi) || []
   )];
-  if (!links.length) throw new Error("No HTTP(S) links found in the file.");
+  if (!links.length) throw new Error("Add at least one HTTP(S) recording link to links.txt in the project root.");
 
   fs.mkdirSync(OUT_ROOT, { recursive: true });
   const batchDir = fs.mkdtempSync(path.join(OUT_ROOT, "batch-"));
