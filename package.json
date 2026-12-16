@@ -5,7 +5,8 @@
   "description": "Download an Adobe Connect recording and build audio, screen share, chat and reports from it.",
   "scripts": {
     "start": "node scripts/run.js",
-    "batch": "node scripts/batch.js",
+    "start:batch": "node scripts/batch.js",
+    "process:batch": "node scripts/batch.js --skip-download",
     "process": "node scripts/run.js --skip-download"
   },
   "dependencies": {

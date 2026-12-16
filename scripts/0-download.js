@@ -19,7 +19,7 @@ const path = require("path");
 const readline = require("readline");
 const AdmZip = require("adm-zip");
 const { downloadFile } = require("./lib/download");
-const { IN, sessionDir } = require("./lib/session");
+const { IN, inputEntries, sessionDir } = require("./lib/session");
 
 const ZIP_NAME = "name.zip"; // the file name the server uses for the archive
 
@@ -117,7 +117,7 @@ async function main() {
 
   // good files are in hand: now clear input
   fs.mkdirSync(IN, { recursive: true });
-  const old = fs.readdirSync(IN);
+  const old = inputEntries();
   for (const name of old) fs.rmSync(path.join(IN, name), { recursive: true, force: true });
 
   if (!unzip(tmpZip, IN)) {

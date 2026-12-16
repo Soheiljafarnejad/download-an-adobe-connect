@@ -23,7 +23,7 @@
 const fs = require("fs");
 const path = require("path");
 const { spawn } = require("child_process");
-const { IN, OUT_ROOT, sessionDir } = require("./lib/session");
+const { IN, OUT_ROOT, inputEntries, sessionDir } = require("./lib/session");
 
 const HERE = __dirname;
 
@@ -40,11 +40,6 @@ const steps = [
   { name: "06 uploaded files (uploaded-files/)", args: ["6-check-fileshare.js"] },
   { name: "07 Share Pod documents (shared-documents/)", args: ["7-extract-shared-documents.js"] },
 ];
-
-function inputEntries() {
-  if (!fs.existsSync(IN)) return [];
-  return fs.readdirSync(IN);
-}
 
 function clearInput() {
   for (const name of inputEntries()) fs.rmSync(path.join(IN, name), { recursive: true, force: true });

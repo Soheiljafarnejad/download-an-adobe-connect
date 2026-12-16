@@ -13,7 +13,14 @@ const fs = require("fs");
 const path = require("path");
 
 const HERE = __dirname;
-const IN = process.env.ADOBE_BATCH_INPUT || path.join(HERE, "..", "..", "input");
+const INPUT_ROOT = path.join(HERE, "..", "..", "input");
+const BATCH_INPUT = path.join(INPUT_ROOT, "batch");
+const IN = process.env.ADOBE_BATCH_INPUT || INPUT_ROOT;
+
+function inputEntries() {
+  if (!fs.existsSync(IN)) return [];
+  return fs.readdirSync(IN).filter((name) => IN !== INPUT_ROOT || name.toLowerCase() !== "batch");
+}
 const OUT_ROOT = path.join(HERE, "..", "..", "output");
 
 const MONTHS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
@@ -141,11 +148,13 @@ function partName(start, sec) {
 // ../output/<date>/<start time>. Falls back to ../output when the date is unknown.
 function sessionDir() {
   const folder = folderName(serverDate());
-  if (!folder) return process.env.ADOBE_BATCH_INPUT ? IN + "-result" : OUT_ROOT;
+  if (!folder) return OUT_ROOT;
   return path.join(OUT_ROOT, folder, partName(startTime(), durationSeconds()));
 }
 
 module.exports = {
+  BATCH_INPUT,
+  inputEntries,
   IN,
   OUT_ROOT,
   serverDate,
