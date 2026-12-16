@@ -1,0 +1,19 @@
+{
+  "name": "download-an-adobe-connect",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Download an Adobe Connect recording and build audio, screen share, chat and reports from it.",
+  "scripts": {
+    "start": "node scripts/run.js",
+    "batch": "node scripts/batch.js",
+    "process": "node scripts/run.js --skip-download"
+  },
+  "dependencies": {
+    "adm-zip": "0.6.1",
+    "ffmpeg-static": "npm:@seankit/ffmpeg@9.0.2",
+    "ffprobe-static": "npm:@seankit/ffprobe@9.0.2"
+  },
+  "engines": {
+    "node": ">=22 <25"
+  }
+}
